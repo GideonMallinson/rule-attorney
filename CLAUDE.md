@@ -37,7 +37,7 @@ rule-attorney/
     └── src/            # App.jsx (state), api.js (fetch), index.css, citations.js, components/{MessageList,AnswerMarkdown,ChatInput,CitationDrawer,LoadingTimer,DebugPanel}.jsx
 ```
 
-Uncommitted: as of this handoff, everything except `README.md` is uncommitted, including all of `frontend/` and this file. Decide whether the rulebook `.docx` files belong in the repo before committing them.
+Git: everything is committed and pushed to `main` on GitHub (`origin` = github.com/GideonMallinson/rule-attorney), including the rulebook `.docx` files in `backend/source_documents/`, so a fresh clone can run `ingest.py`.
 
 ### Ingestion (`backend/ingest.py`)
 
