@@ -1,0 +1,755 @@
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --border: #dedbd2;
+  --text: #1f2421;
+  --text-muted: #6b6f68;
+  --accent: #2f6b4f;
+  --accent-text: #ffffff;
+  --user-bubble: #2f6b4f;
+  --user-text: #ffffff;
+  --assistant-bubble: #ffffff;
+  --error-bg: #fbeceb;
+  --error-border: #e2b4b0;
+  --error-text: #8a2c24;
+  --backdrop: rgba(20, 24, 22, 0.35);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+  --accent-soft: #e2efe7;
+
+  --column-width: 760px;
+  --gutter: 16px;
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161917;
+    --surface: #1f2321;
+    --border: #333833;
+    --text: #e7e9e5;
+    --text-muted: #9aa097;
+    --accent: #5fae86;
+    --accent-text: #0f1411;
+    --user-bubble: #2f6b4f;
+    --user-text: #ffffff;
+    --assistant-bubble: #1f2321;
+    --error-bg: #3a2120;
+    --error-border: #6b3631;
+    --error-text: #f2b8b1;
+    --backdrop: rgba(0, 0, 0, 0.55);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --accent-soft: #24382d;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+}
+
+/* ---- Page layout: header / scrollable messages / pinned input ---- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh; /* dvh keeps the input bar above mobile browser chrome */
+  overflow: hidden;
+}
+
+.app-header {
+  flex: none;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.app-header p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* The only scrolling region on the page. */
+.message-list {
+  flex: 1 1 auto;
+  min-height: 0; /* lets the flex child shrink so overflow works */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.message-column {
+  max-width: var(--column-width);
+  margin: 0 auto;
+  padding: 24px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+/* Welcome note: plain, muted text on the page background, one font size. */
+.welcome {
+  margin: auto;
+  max-width: 480px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.welcome h2,
+.welcome h3,
+.welcome p,
+.welcome ul {
+  margin: 0 0 12px;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.welcome ul {
+  padding-left: 18px;
+}
+
+.welcome li + li {
+  margin-top: 4px;
+}
+
+/* Wide screens: each tip on one line. The note sizes to its longest tip and
+   stays centred (it may extend past the chat column); the intro paragraph
+   wraps to that width instead of setting it. Narrow screens wrap normally. */
+@media (min-width: 960px) {
+  .welcome {
+    max-width: none;
+    margin: auto 0;
+    align-self: center;
+  }
+
+  .welcome li {
+    white-space: nowrap;
+  }
+
+  .welcome p {
+    width: 0;
+    min-width: 100%;
+  }
+}
+
+/* ---- Messages ---- */
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.message--user {
+  align-items: flex-end;
+}
+
+.message--assistant {
+  align-items: flex-start;
+}
+
+.message-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message--user .message-bubble {
+  background: var(--user-bubble);
+  color: var(--user-text);
+  border-bottom-right-radius: 4px;
+}
+
+.message--assistant .message-bubble {
+  background: var(--assistant-bubble);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+/* ---- Input bar (pinned to the bottom by the flex layout) ---- */
+
+.input-bar {
+  flex: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom));
+}
+
+.input-form {
+  max-width: var(--column-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.input-textarea {
+  flex: 1;
+  resize: none;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.input-textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.send-button {
+  flex: none;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.send-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- Error and loading bubbles ---- */
+
+.message--assistant .message-bubble--error {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error-text);
+}
+
+.message-bubble--loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+/* Answer time under a reply, and the live "Answering..." timer under the loading bubble. */
+.elapsed-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Row under an assistant answer: "View sources" button and answer time. */
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- Debug panel under answers (retrieval details) ---- */
+
+.debug-panel {
+  width: 85%;
+  max-width: 100%;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.debug-panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.debug-panel[open] > summary {
+  margin-bottom: 6px;
+}
+
+.debug-panel h4 {
+  margin: 10px 0 4px;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.debug-queries,
+.debug-chunks {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.debug-queries li {
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.debug-tag {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.debug-chunk {
+  margin-bottom: 8px;
+  padding-left: 6px;
+  border-left: 3px solid var(--border);
+}
+
+.debug-chunk--cited {
+  border-left-color: var(--accent);
+}
+
+.debug-chunk--dropped {
+  opacity: 0.7;
+}
+
+.debug-chunk-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+
+.debug-distance {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.debug-status {
+  font-weight: 600;
+}
+
+.debug-status--cited {
+  color: var(--accent);
+}
+
+.debug-location {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.debug-text > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.debug-text pre {
+  margin: 4px 0 0;
+  padding: 8px;
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.debug-panel summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- "View sources" button under assistant messages ---- */
+
+.sources-button {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.sources-button:hover,
+.sources-button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.sources-button:focus-visible,
+.cite-chip:focus-visible,
+.citation-toggle:focus-visible,
+.drawer-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Citation drawer ---- */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.citation-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+  z-index: 11;
+}
+
+.citation-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform 0.25s ease,
+    visibility 0s;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--gutter) 0;
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.drawer-close {
+  font-size: 1.5rem;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.drawer-close:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.drawer-subtitle {
+  margin: 2px 0 0;
+  padding: 0 var(--gutter) 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.citation-list {
+  list-style: none;
+  margin: 0;
+  padding: 16px var(--gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.citation-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.citation-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.citation-index {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.citation-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.citation-source,
+.citation-section {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.citation-source {
+  font-weight: 600;
+}
+
+.citation-section {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.citation-card {
+  scroll-margin-top: 16px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.citation-card.is-highlighted {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.citation-snippet {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* Excerpts start with their own headings; keep them modest in the drawer. */
+.citation-snippet h1,
+.citation-snippet h2,
+.citation-snippet h3,
+.citation-snippet h4,
+.citation-snippet h5,
+.citation-snippet h6 {
+  font-size: 0.9rem;
+  margin: 8px 0 4px;
+}
+
+.citation-toggle {
+  margin-top: 6px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .citation-drawer,
+  .citation-drawer.is-open,
+  .drawer-backdrop {
+    transition: none;
+  }
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* ---- Inline citation chips in answers ---- */
+
+.cite-chip {
+  margin-left: 3px;
+  vertical-align: 0.15em;
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0 0.3em;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.cite-chip + .cite-chip {
+  margin-left: 2px;
+}
+
+.cite-chip:hover {
+  border-color: var(--accent);
+}
+
+.cite-chip.is-active {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+/* ---- Markdown answers ---- */
+
+.message-bubble--markdown {
+  white-space: normal; /* Markdown handles its own line breaks */
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown .md-table-wrap {
+  margin: 0 0 10px;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 22px;
+}
+
+.markdown li + li {
+  margin-top: 3px;
+}
+
+.markdown li > p {
+  margin: 0;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: 14px 0 6px;
+  line-height: 1.3;
+}
+
+.markdown h1 { font-size: 1.15rem; }
+.markdown h2 { font-size: 1.08rem; }
+.markdown h3 { font-size: 1rem; }
+.markdown h4 { font-size: 0.95rem; }
+
+.markdown blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--border);
+  color: var(--text-muted);
+}
+
+.markdown code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.88em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.markdown pre code {
+  padding: 0;
+}
+
+.markdown hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+.markdown a {
+  color: var(--accent);
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+}
+
+.markdown table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown th {
+  background: var(--bg);
+}
